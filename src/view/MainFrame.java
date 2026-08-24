@@ -22,8 +22,6 @@ import view.panels.SearchCustomerPanel;
 import view.panels.PlaceOrderPanel;
 import javax.swing.*;
 import java.awt.*;
-import model.OrderList;
-import storage.StorageManager;
 
 public class MainFrame extends JFrame {
 

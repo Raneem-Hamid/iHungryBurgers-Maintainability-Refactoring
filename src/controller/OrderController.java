@@ -109,6 +109,65 @@ public class OrderController {
 
         return customerOrders.isEmpty() ? null : customerOrders;
     }
+    
+    public boolean placeOrder(String orderId, String customerId,
+                          String customerName, int quantity) {
+
+    Order newOrder = new Order(
+            orderId,
+            customerId,
+            customerName,
+            quantity
+    );
+
+    addOrder(newOrder);
+
+    return orderList.contains(newOrder);
+}
+    
+    public void addOrder(Order order) {
+    orderList.add(order);
+    StorageManager.saveOrder(order);
+}
+    
+    public boolean updateOrder(Order selectedOrder,
+                           String customerName,
+                           String orderStatus,
+                           int quantity) {
+
+    boolean updated = false;
+
+    if (!selectedOrder.getCustomerName().equals(customerName)) {
+        updated = true;
+
+        orderList.forEach(order -> {
+            if (order.getCustomerID().equals(selectedOrder.getCustomerID())) {
+                order.setCustomerName(customerName);
+            }
+            return true;
+        });
+    }
+
+    if (!selectedOrder.getOrderStatus().equals(orderStatus)) {
+        updated = true;
+        selectedOrder.setOrderStatus(orderStatus);
+    }
+
+    if (selectedOrder.getQuantity() != quantity) {
+        updated = true;
+        selectedOrder.setQuantity(quantity);
+    }
+
+    if (updated) {
+        saveChanges();
+    }
+
+    return updated;
+}
+    
+    public void saveChanges() {
+    StorageManager.refreshStorage(orderList);
+}
 
     public OrderList getOrderList() {
         return orderList;

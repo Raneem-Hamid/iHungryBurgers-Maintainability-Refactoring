@@ -9,11 +9,11 @@ import java.awt.Color;
 import javax.swing.BorderFactory;
 import javax.swing.JOptionPane;
 import model.Order;
-import model.OrderList;
 import utils.IdGenerators;
 import utils.KeyBindUtils;
 import utils.Utils;
 import view.MainFrame;
+import utils.Validate;
 
 /**
  *
@@ -440,26 +440,37 @@ public class PlaceOrderPanel extends javax.swing.JPanel {
         String orderId = idGenerator.genOrderId();
 
         String customerName = txtCustomerName.getText().trim();
-        if (customerName.isEmpty()) {
+       if (!Validate.isValidCustomerName(customerName)) {
             JOptionPane.showMessageDialog(this, "Enter Customer Name!", "Error", JOptionPane.ERROR_MESSAGE);
             txtCustomerName.requestFocus();
             return;
         }
+        String quantityText = txtQty.getText().trim();
 
-        int quantity;
-        try {
-            quantity = Integer.parseInt(txtQty.getText().trim());
-            if (quantity <= 0) {
-                JOptionPane.showMessageDialog(this, "Quantity must be positive number!", "Invalid Input", JOptionPane.ERROR_MESSAGE);
-                txtQty.setText("");
-                txtQty.requestFocus();
-                return;
-            }
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "Quantity must be a number!", "Error", JOptionPane.ERROR_MESSAGE);
-            txtQty.requestFocus();
-            return;
-        }
+if (!Validate.isInteger(quantityText)) {
+    JOptionPane.showMessageDialog(
+            this,
+            "Quantity must be a number!",
+            "Error",
+            JOptionPane.ERROR_MESSAGE
+    );
+    txtQty.requestFocus();
+    return;
+}
+
+if (!Validate.isPositiveInteger(quantityText)) {
+    JOptionPane.showMessageDialog(
+            this,
+            "Quantity must be positive number!",
+            "Invalid Input",
+            JOptionPane.ERROR_MESSAGE
+    );
+    txtQty.setText("");
+    txtQty.requestFocus();
+    return;
+}
+
+     int quantity = Integer.parseInt(quantityText);
 
         String customerId = orderController.getCustomerIdByName(customerName);
         if (customerId == null) {
@@ -467,10 +478,12 @@ public class PlaceOrderPanel extends javax.swing.JPanel {
         }
 
         System.out.println("Order Placed: " + orderId + "," + customerId + "," + customerName + "," + quantity);
-        Order newOrder = new Order(orderId, customerId, customerName, quantity);
-        orderController.getOrderList().add(newOrder).save();
-
-        boolean isPlaced = orderController.getOrderList().contains(newOrder);
+  boolean isPlaced = orderController.placeOrder(
+        orderId,
+        customerId,
+        customerName,
+        quantity
+    );
         if (isPlaced) {
             JOptionPane.showMessageDialog(this, "Order Placed Successfully!", "Info", JOptionPane.INFORMATION_MESSAGE);
             txtCustomerName.requestFocus();

@@ -9,9 +9,7 @@ import java.awt.Color;
 import javax.swing.BorderFactory;
 import javax.swing.JOptionPane;
 import model.Order;
-import model.OrderList;
 import utils.KeyBindUtils;
-import storage.StorageManager;
 import utils.Utils;
 import utils.Validate;
 import view.MainFrame;
@@ -392,67 +390,68 @@ public class UpdateOrderPanel extends javax.swing.JPanel {
 
     private void btnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateActionPerformed
         String customerName = txtName.getText().trim();
-        if (customerName.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Enter Customer Name!", "Error", JOptionPane.ERROR_MESSAGE);
-            txtName.requestFocus();
-            return;
-        }
 
-        int quantity;
-        try {
-            quantity = Integer.parseInt(txtQty.getText().trim());
-            if (quantity <= 0) {
-                JOptionPane.showMessageDialog(this, "Quantity must be positive number!", "Invalid Input", JOptionPane.ERROR_MESSAGE);
-                txtQty.setText("");
-                txtQty.requestFocus();
-                return;
-            }
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "Quantity must be a number!", "Error", JOptionPane.ERROR_MESSAGE);
-            txtQty.requestFocus();
-            return;
-        }
+if (!Validate.isValidCustomerName(customerName)) {
+    JOptionPane.showMessageDialog(this,
+            "Enter Customer Name!",
+            "Error",
+            JOptionPane.ERROR_MESSAGE);
+    txtName.requestFocus();
+    return;
+}
 
-        boolean needToUpdate = false;
+String quantityText = txtQty.getText().trim();
 
-        if (!selectedOrder.getCustomerName().equals(txtName.getText())) {
-            needToUpdate = true;
+if (!Validate.isInteger(quantityText)) {
+    JOptionPane.showMessageDialog(this,
+            "Quantity must be a number!",
+            "Error",
+            JOptionPane.ERROR_MESSAGE);
+    txtQty.requestFocus();
+    return;
+}
 
-            orderController.getOrderList().forEach(order -> {
-                if (order.getCustomerID().equals(selectedOrder.getCustomerID())) {
-                    order.setCustomerName(txtName.getText());
-                }
-                return true;
-            });
-        }
-        if (!selectedOrder.getOrderStatus().equals((String) comboBoxStatus.getSelectedItem())) {
-            needToUpdate = true;
-            selectedOrder.setOrderStatus((String) comboBoxStatus.getSelectedItem());
-        }
-        if (selectedOrder.getQuantity() != Integer.parseInt(txtQty.getText())) {
-            needToUpdate = true;
-            selectedOrder.setQuantity(Integer.parseInt(txtQty.getText()));
-        }
+if (!Validate.isPositiveInteger(quantityText)) {
+    JOptionPane.showMessageDialog(this,
+            "Quantity must be positive number!",
+            "Invalid Input",
+            JOptionPane.ERROR_MESSAGE);
+    txtQty.setText("");
+    txtQty.requestFocus();
+    return;
+}
 
-        if (!needToUpdate) {
-            JOptionPane.showMessageDialog(
-                    UpdateOrderPanel.this,
-                    "Nothing to update",
-                    "Invalid Action",
-                    JOptionPane.WARNING_MESSAGE
-            );
-        } else {
-            StorageManager.refreshStorage(orderController.getOrderList());
-            JOptionPane.showMessageDialog(
-                    UpdateOrderPanel.this,
-                    "Successfully Updated",
-                    "Success",
-                    JOptionPane.INFORMATION_MESSAGE
-            );
+int quantity = Integer.parseInt(quantityText);
 
+       
+
+        String orderStatus = (String) comboBoxStatus.getSelectedItem();
+
+boolean updated = orderController.updateOrder(
+        selectedOrder,
+        customerName,
+        orderStatus,
+        quantity
+);
+
+if (!updated) {
+    JOptionPane.showMessageDialog(
+            UpdateOrderPanel.this,
+            "Nothing to update",
+            "Invalid Action",
+            JOptionPane.WARNING_MESSAGE
+    );
+} else {
+    JOptionPane.showMessageDialog(
+            UpdateOrderPanel.this,
+            "Successfully Updated",
+            "Success",
+            JOptionPane.INFORMATION_MESSAGE
+    );
+}
             reset();
             txtOrderId.setText("");
-        }
+        
 
     }//GEN-LAST:event_btnUpdateActionPerformed
 

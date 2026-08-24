@@ -4,7 +4,7 @@
  */
 package model;
 
-import storage.StorageManager;
+
 
 /**
  *
@@ -14,7 +14,7 @@ public class OrderList {
 
     private Node head;
     private int size;
-    private Node lastAdded;
+
 
     private class Node {
 
@@ -39,14 +39,12 @@ public class OrderList {
             lastOrder.next = newOrder;
         }
 
-        lastAdded = newOrder;
+
         size++;
         return this;
     }
 
-    public void save() {
-        StorageManager.saveOrder(lastAdded.order);
-    }
+
 
     public Order[] toArray() {
         Order[] orderArray = new Order[size];
